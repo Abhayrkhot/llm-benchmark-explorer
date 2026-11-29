@@ -53,7 +53,7 @@ SB
     s=$(sha)
     ssh box "rm -rf /tmp/bx-sbatch && cd ~/Projects/llm-benchmark-explorer && scripts/dev.sh 'benchx sbatch scenarios/$scen.yaml --site sites/explorer.yaml $* \
       --dest /work/build/sbatch --out $R/raw --logs /scratch/%u/bex/logs --code-dir $R/code/$s \
-      --scenario-path $R/code/$s/scenarios/$scen.yaml --site-path $R/code/$s/sites/explorer.yaml' \
+      --scenario-path $R/code/$s/scenarios/$scen.yaml --site-path $R/code/$s/sites/explorer.yaml' >&2 \
       && tar cf - -C build sbatch" | xs "mkdir -p $R/jobs/$s && tar xf - -C $R/jobs/$s && for f in $R/jobs/$s/sbatch/$scen.*.sbatch; do sbatch \$f; done"
     ;;
   status)
