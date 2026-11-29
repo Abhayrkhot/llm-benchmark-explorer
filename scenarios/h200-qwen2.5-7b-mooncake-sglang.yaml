@@ -1,0 +1,46 @@
+# Generated once from the campaign design (PLAN.md, P3); edit by hand from here on.
+schema_version: 1
+id: h200-qwen2.5-7b-mooncake-sglang
+title: Qwen2.5-7B agent trace replay on one H200 (SGLang)
+description: The first 1,500 requests of the Mooncake tool-agent trace (FAST '25), prompts rebuilt block
+  by block so shared prefixes are shared tokens, replayed at recorded and double speed.
+hardware:
+  gpu: H200
+  count: 1
+model:
+  id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+engine:
+  name: sglang
+  version: 0.5.23
+  args:
+    context-length: 20480
+workload:
+  dataset: mooncake-toolagent
+  backend: completions
+  max_requests: 1500
+  max_input_len: 16384
+  arrival: trace
+load:
+  time_scales:
+  - 1.0
+  - 2.0
+  warmup_requests: 16
+  workers: 4
+protocol:
+  slo: ttft<=2s,tpot<=100ms
+  slo_constraints:
+  - ttft_p99<=2s
+  - tpot_p99<=100ms
+  metric: ttft_p50
+  selection_repeat: 1
+  report_repeat: 2
+  headline: false
+variants:
+  baseline:
+    description: 'Engine defaults: prefix caching on.'
+  no-prefix-cache:
+    description: Prefix caching disabled, to measure what it is worth.
+    engine_args:
+      disable-radix-cache: true
+results: llmbench-h200

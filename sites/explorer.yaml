@@ -1,0 +1,33 @@
+# Northeastern Explorer: engines run from Apptainer images built for CUDA 13; the A100/H200
+# driver (570) is CUDA 12.8, so the images' forward-compat libraries go first.
+name: explorer
+engines:
+  vllm: { launcher: apptainer, image: /scratch/$USER/llmbench/vllm.sif, cuda_compat: true }
+  sglang: { launcher: apptainer, image: /scratch/$USER/llmbench/sglang.sif, cuda_compat: true }
+hf_home: /scratch/$USER/hf
+data_dir: /scratch/$USER/bex/data
+binds: [/scratch/$USER]
+env:
+  HF_HUB_OFFLINE: "1"
+  PYTHONNOUSERSITE: "1"
+  no_proxy: localhost,127.0.0.1
+  NO_PROXY: localhost,127.0.0.1
+  XDG_CACHE_HOME: /scratch/$USER/bex/cache
+  TRITON_CACHE_DIR: /scratch/$USER/bex/cache/triton
+slurm:
+  partition_1gpu: gpu
+  partition_2gpu: gpu-short
+  max_hours_1gpu: 8
+  max_hours_2gpu: 2
+  cpus_per_gpu: 16
+  mem_per_gpu_gb: 64
+  gpus:
+    H200: { gres: "gpu:h200:{n}" }
+    A100-80GB: { gres: "gpu:a100:{n}", constraint: "a100@80g" }
+  setup:
+    - module load python/3.13.5 2>/dev/null || true
+    - source /scratch/$USER/bex/env/bin/activate
+    - export HF_HOME=/scratch/$USER/hf HF_HUB_OFFLINE=1 PYTHONNOUSERSITE=1
+    - export no_proxy=localhost,127.0.0.1 NO_PROXY=localhost,127.0.0.1
+    - export BENCHX_GIT_SHA=$(cat "$BENCHX_CODE/GIT_SHA")
+    - cd "$BENCHX_CODE"

@@ -1,0 +1,56 @@
+# Generated once from the campaign design (PLAN.md, P3); edit by hand from here on.
+schema_version: 1
+id: h200-qwen3-8b-azurecode-sglang
+title: Qwen3-8B code completion on one H200 (SGLang)
+description: 'Prompt and output lengths from the Azure LLM inference trace (code, 2023): long prompts,
+  short outputs, so prefill dominates. Synthetic token prompts, so speculative decoding is not evaluated.'
+hardware:
+  gpu: H200
+  count: 1
+model:
+  id: Qwen/Qwen3-8B
+  revision: b968826d9c46dd6066d109eabc6255188de91218
+engine:
+  name: sglang
+  version: 0.5.23
+  args:
+    context-length: 8192
+workload:
+  dataset: azure-code
+  backend: completions
+  max_requests: 2000
+  arrival: poisson
+load:
+  rates:
+  - 1.0
+  - 2.0
+  - 4.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 24.0
+  point_duration_s: 60.0
+  min_requests: 100
+  warmup_requests: 32
+  workers: 4
+protocol:
+  slo: ttft<=2s,tpot<=100ms
+  slo_constraints:
+  - ttft_p99<=2s
+  - tpot_p99<=100ms
+  metric: e2e_p50
+  selection_repeat: 1
+  report_repeat: 2
+  headline: true
+variants:
+  baseline:
+    description: 'Engine defaults: BF16 weights, one GPU, default scheduler and caching.'
+  fp8:
+    description: FP8 (W8A8) weights and activations, quantized on load without calibration data.
+    engine_args:
+      quantization: fp8
+  fp8-kv:
+    description: FP8 weights and activations plus an FP8 KV cache.
+    engine_args:
+      quantization: fp8
+      kv-cache-dtype: fp8_e4m3

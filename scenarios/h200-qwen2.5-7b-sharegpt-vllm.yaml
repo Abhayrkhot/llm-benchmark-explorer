@@ -1,0 +1,58 @@
+# Generated once from the campaign design (PLAN.md, P3); edit by hand from here on.
+schema_version: 1
+id: h200-qwen2.5-7b-sharegpt-vllm
+title: Qwen2.5-7B ShareGPT on one H200 (vLLM)
+description: 'llmbench''s H200 campaign: ShareGPT prompts as raw text on the completions API, Poisson
+  arrivals, a 12-point rate ladder. Capacity searches, a 2,000-request burst and repeats from the same
+  campaign are in the same study.'
+hardware:
+  gpu: H200
+  count: 1
+model:
+  id: Qwen/Qwen2.5-7B-Instruct
+  revision: a09a35458c702b33eeacc393d103063234e8bc28
+engine:
+  name: vllm
+  version: 0.34.0
+  args:
+    max-model-len: 8192
+workload:
+  dataset: sharegpt
+  backend: completions
+  max_requests: 2000
+  arrival: poisson
+load:
+  rates:
+  - 2.0
+  - 4.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 20.0
+  - 24.0
+  - 32.0
+  - 40.0
+  - 48.0
+  - 64.0
+  - .inf
+  point_duration_s: 60.0
+  min_requests: 200
+  warmup_requests: 32
+  workers: 4
+protocol:
+  slo: ttft<=500ms,tpot<=30ms
+  slo_constraints:
+  - ttft_p99<=500ms
+  - tpot_p99<=30ms
+  metric: e2e_p50
+  selection_repeat: 1
+  report_repeat: 2
+  headline: false
+variants:
+  baseline:
+    description: Engine defaults, BF16.
+  fp8:
+    description: FP8 (W8A8) weights and activations, quantized on load.
+    engine_args:
+      quantization: fp8
+results: llmbench-h200

@@ -108,7 +108,7 @@ def _dist(d: dict[str, Any] | None) -> Dist:
     )
 
 
-def _hardware(env: dict[str, Any], job: JobInfo | None) -> Hardware:
+def hardware_from_env(env: dict[str, Any], job: JobInfo | None) -> Hardware:
     gpus = env.get("gpus") or []
     name, driver, mem = "unknown", None, None
     if gpus:
@@ -127,7 +127,7 @@ def _hardware(env: dict[str, Any], job: JobInfo | None) -> Hardware:
     )
 
 
-def _arrival(load: dict[str, Any]) -> str:
+def arrival_of(load: dict[str, Any]) -> str:
     if load.get("concurrency"):
         return "closed"
     if load.get("arrival") == "trace":
@@ -137,11 +137,11 @@ def _arrival(load: dict[str, Any]) -> str:
     return str(load.get("arrival", "poisson"))
 
 
-def _short_model(model_id: str) -> str:
+def short_model(model_id: str) -> str:
     return model_id.split("/")[-1].lower().removesuffix("-instruct")
 
 
-def _gpu_short(name: str) -> str:
+def gpu_short(name: str) -> str:
     return name.removeprefix("NVIDIA ").split()[0] if name else "unknown"
 
 
@@ -170,12 +170,12 @@ def _labels(
     labels = {
         "engine": str(tags.get("engine") or server.get("engine", "")),
         "precision": str(tags.get("quant", "bf16")),
-        "model": _short_model(cfg["model"]),
+        "model": short_model(cfg["model"]),
         "workload": str(cfg["workload"]["dataset"]),
-        "arrival": _arrival(load),
+        "arrival": arrival_of(load),
         "rate": "inf" if math.isinf(rate) else f"{rate:g}",
         "experiment": exp,
-        "gpu": _gpu_short(hw.gpu_name),
+        "gpu": gpu_short(hw.gpu_name),
         "config": tag,
     }
     if exp == "prefix":
@@ -315,7 +315,7 @@ def _gpu_ts(run: dict[str, Any], t0: int) -> dict[str, np.ndarray] | None:
     }
 
 
-def _summary(run: dict[str, Any], labels: dict[str, str], kv: int | None) -> ServingSummary:
+def serving_summary(run: dict[str, Any], labels: dict[str, str], kv: int | None) -> ServingSummary:
     s = run["summary"]
     cfg = run["config"]
     load = cfg["load"]
@@ -361,7 +361,26 @@ def _summary(run: dict[str, Any], labels: dict[str, str], kv: int | None) -> Ser
     )
 
 
-def _is_run_file(d: dict[str, Any]) -> bool:
+def read_records(path: Path) -> list[dict[str, Any]]:
+    """Measured (non-warmup) request records of one llmbench run."""
+    with gzip.open(path, "rb") as fh:
+        return [r for line in fh if not (r := orjson.loads(line))["warmup"]]
+
+
+def add_serving_run(
+    writer: StudyWriter, rec: RunRecord, data: dict[str, Any], records: list[dict[str, Any]]
+) -> None:
+    """Add a serving run with its per-request rows and telemetry."""
+    writer.add_run(rec)
+    writer.add_rows("requests", rec.run_id, request_columns(records))
+    t0 = min(r["scheduled_ns"] for r in records)
+    if (ets := _engine_ts(data, t0)) is not None:
+        writer.add_rows("engine_ts", rec.run_id, ets)
+    if (gts := _gpu_ts(data, t0)) is not None:
+        writer.add_rows("gpu_ts", rec.run_id, gts)
+
+
+def is_run_file(d: dict[str, Any]) -> bool:
     return isinstance(d, dict) and {"config", "environment", "server", "summary"} <= d.keys()
 
 
@@ -401,7 +420,7 @@ def _import_experiment(
         if stem.endswith("_capacity"):
             capacity = data
             continue
-        if stem.endswith("_sweep") or not _is_run_file(data):
+        if stem.endswith("_sweep") or not is_run_file(data):
             report.skip(f, src, "aggregate file or not an llmbench run file")
             continue
         recs_path = f.with_name(f"{stem}.records.jsonl.gz")
@@ -411,15 +430,12 @@ def _import_experiment(
         run_id = f"{study}/{tag}/{exp}/{short}"
         env = data["environment"]
         job = jobs.get(str(env.get("slurm_job_id")))
-        hw = _hardware(env, job)
+        hw = hardware_from_env(env, job)
         labels = _labels(tag, exp, short, data["config"], data["server"], hw)
         scenario, variant = scenario_for(labels)
         kv_key = f"prefix_{labels['cache']}" if exp == "prefix" else "main"
         kv = job.kv_tokens.get(kv_key) if job else None
-        with gzip.open(recs_path, "rb") as fh:
-            records = [r for line in fh if not (r := orjson.loads(line))["warmup"]]
-        cols = request_columns(records)
-        t0 = min(r["scheduled_ns"] for r in records)
+        records = read_records(recs_path)
         rec = RunRecord(
             run_id=run_id,
             kind="serving",
@@ -448,14 +464,9 @@ def _import_experiment(
                 job_id=str(env["slurm_job_id"]) if env.get("slurm_job_id") else None,
                 importer=IMPORTER,
             ),
-            serving=_summary(data, labels, kv),
+            serving=serving_summary(data, labels, kv),
         )
-        writer.add_run(rec)
-        writer.add_rows("requests", run_id, cols)
-        if (ets := _engine_ts(data, t0)) is not None:
-            writer.add_rows("engine_ts", run_id, ets)
-        if (gts := _gpu_ts(data, t0)) is not None:
-            writer.add_rows("gpu_ts", run_id, gts)
+        add_serving_run(writer, rec, data, records)
         report.imported.append(str(f.relative_to(src)))
         if exp.startswith("cap_"):
             probe_ids.append(run_id)
@@ -475,7 +486,7 @@ def _capacity(
         labels={
             "engine": str(cfg.get("tags", {}).get("engine", "")),
             "precision": str(cfg.get("tags", {}).get("quant", "bf16")),
-            "model": _short_model(cfg["model"]),
+            "model": short_model(cfg["model"]),
             "workload": str(cfg["workload"]["dataset"]),
             "search": exp,
             "config": tag,

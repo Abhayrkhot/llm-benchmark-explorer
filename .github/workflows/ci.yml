@@ -27,3 +27,25 @@ jobs:
         run: uv run benchx schema --check
       - name: results are valid, consistent and scrubbed
         run: uv run benchx check
+  scenarios:
+    # Every published scenario variant is executed end to end (launch, measure, import, check)
+    # against llmbench's fake engine, so a configuration in scenarios/ cannot silently rot.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen --python 3.12
+      - name: validate and resolve
+        run: uv run benchx scenarios
+      - name: execute every variant on the fake engine
+        run: |
+          for f in scenarios/*.yaml; do
+            uv run benchx run "$f" --repeats 1 --site sites/fake.yaml --out "$RUNNER_TEMP/raw" --smoke
+          done
+      - name: import and check
+        run: |
+          uv run benchx import campaign "$RUNNER_TEMP/raw" --study smoke --results "$RUNNER_TEMP/results"
+          uv run benchx check --results "$RUNNER_TEMP/results"

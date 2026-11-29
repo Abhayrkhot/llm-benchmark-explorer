@@ -1,0 +1,77 @@
+# Generated once from the campaign design (PLAN.md, P3); edit by hand from here on.
+schema_version: 1
+id: h200-qwen3-32b-chat-sglang
+title: Qwen3-32B chat on one H200 (SGLang)
+description: 'A dense 32B model: memory bandwidth bound at low load. Includes a 2-GPU tensor-parallel
+  variant.'
+hardware:
+  gpu: H200
+  count: 1
+model:
+  id: Qwen/Qwen3-32B
+  revision: 9216db5781bf21249d130ec9da846c4624c16137
+engine:
+  name: sglang
+  version: 0.5.23
+  args:
+    context-length: 8192
+workload:
+  dataset: sharegpt
+  backend: chat
+  max_requests: 2000
+  arrival: poisson
+  extra_body:
+    chat_template_kwargs:
+      enable_thinking: false
+load:
+  rates:
+  - 1.0
+  - 2.0
+  - 4.0
+  - 8.0
+  - 12.0
+  - 16.0
+  - 24.0
+  point_duration_s: 60.0
+  min_requests: 100
+  warmup_requests: 32
+  workers: 4
+protocol:
+  slo: ttft<=2s,tpot<=100ms
+  slo_constraints:
+  - ttft_p99<=2s
+  - tpot_p99<=100ms
+  metric: e2e_p50
+  selection_repeat: 1
+  report_repeat: 2
+  headline: true
+variants:
+  baseline:
+    description: 'Engine defaults: BF16 weights, one GPU, default scheduler and caching.'
+  fp8:
+    description: FP8 (W8A8) weights and activations, quantized on load without calibration data.
+    engine_args:
+      quantization: fp8
+  eagle3:
+    description: EAGLE-3 speculative decoding with AngelSlim/Qwen3-32B_eagle3, 3 draft tokens per step,
+      BF16.
+    engine_args:
+      speculative-algorithm: EAGLE3
+      speculative-draft-model-path: AngelSlim/Qwen3-32B_eagle3
+      speculative-draft-model-revision: 74789e1a6a4b705a71d040315d911b58fb2a80ef
+      speculative-num-steps: 3
+      speculative-eagle-topk: 1
+      speculative-num-draft-tokens: 4
+  fp8-eagle3:
+    description: FP8 target model plus EAGLE-3 speculative decoding (BF16 draft).
+    engine_args:
+      quantization: fp8
+      speculative-algorithm: EAGLE3
+      speculative-draft-model-path: AngelSlim/Qwen3-32B_eagle3
+      speculative-draft-model-revision: 74789e1a6a4b705a71d040315d911b58fb2a80ef
+      speculative-num-steps: 3
+      speculative-eagle-topk: 1
+      speculative-num-draft-tokens: 4
+  tp2:
+    description: Tensor parallelism across 2 GPUs, BF16.
+    gpus: 2

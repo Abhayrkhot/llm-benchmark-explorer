@@ -12,6 +12,8 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Abhay Khot" }]
 dependencies = [
+    # Load generator; pinned by commit (branch prod-grade) because benchx drives its CLI.
+    "llmbench[fast,hf] @ git+https://github.com/Abhayrkhot/LLM-inference-benchmark-suite@0329176fd7a9c42c328de055b0dbaa53d3162781",
     "numpy>=2.1",
     "orjson>=3.10",
     "pyarrow>=18",
@@ -39,6 +41,9 @@ dev = [
 [tool.uv]
 # Minimum release age: resolve only versions published at least 14 days before this date.
 exclude-newer = "2026-11-14T00:00:00Z"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/benchx"]

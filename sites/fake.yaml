@@ -1,0 +1,6 @@
+# CI and local harness tests: every engine is llmbench's continuous-batching simulator.
+name: fake
+engines:
+  vllm: { launcher: none, engine: fake }
+  sglang: { launcher: none, engine: fake }
+data_dir: /nonexistent
