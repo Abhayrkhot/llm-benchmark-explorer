@@ -51,10 +51,12 @@ SB
   submit)
     shift; scen=$1; shift
     s=$(sha)
-    ssh box "rm -rf /tmp/bx-sbatch && cd ~/Projects/llm-benchmark-explorer && scripts/dev.sh 'benchx sbatch scenarios/$scen.yaml --site sites/explorer.yaml $* \
-      --dest /work/build/sbatch --out $R/raw --logs /scratch/%u/bex/logs --code-dir $R/code/$s \
-      --scenario-path $R/code/$s/scenarios/$scen.yaml --site-path $R/code/$s/sites/explorer.yaml' >&2 \
-      && tar cf - -C build sbatch" | xs "mkdir -p $R/jobs/$s && tar xf - -C $R/jobs/$s && for f in $R/jobs/$s/sbatch/$scen.*.sbatch; do sbatch \$f; done"
+    # Job scripts need literal cluster paths: resolve the cluster user here, not on the box.
+    C=/scratch/$(xs whoami)/bex
+    ssh box "rm -rf ~/Projects/llm-benchmark-explorer/build/sbatch && cd ~/Projects/llm-benchmark-explorer && scripts/dev.sh 'benchx sbatch scenarios/$scen.yaml --site sites/explorer.yaml $* \
+      --dest /work/build/sbatch --out $C/raw --logs /scratch/%u/bex/logs --code-dir $C/code/$s \
+      --scenario-path $C/code/$s/scenarios/$scen.yaml --site-path $C/code/$s/sites/explorer.yaml' >&2 \
+      && tar cf - -C build sbatch" | xs "mkdir -p $C/jobs/$s && tar xf - -C $C/jobs/$s && for f in $C/jobs/$s/sbatch/$scen.*.sbatch; do grep -q '/scratch//' \$f && { echo bad path in \$f; exit 1; }; sbatch \$f; done"
     ;;
   status)
     xs "squeue -u \$USER -o '%.10i %.40j %.8T %.10M %.9l %R'; cd $R/raw 2>/dev/null && for d in */*/r*; do printf '%-60s %s\n' \$d \"\$(ls \$d | grep -E '^(DONE|FAILED)$' || echo running)\"; done"
