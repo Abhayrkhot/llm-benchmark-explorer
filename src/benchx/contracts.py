@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import datetime
 from typing import Any, Final, Literal
 
@@ -204,9 +205,22 @@ class CapacitySearch(_Strict):
     probe_run_ids: list[str]
 
 
+def finite(obj: Any) -> Any:
+    """Replace NaN and infinities with None, recursively: JSON has no spelling for them."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else None
+    if isinstance(obj, dict):
+        return {k: finite(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [finite(v) for v in obj]
+    return obj
+
+
 def canonical_json(obj: Any) -> str:
-    """Deterministic JSON: sorted keys, no whitespace, floats as Python repr."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    """Deterministic, standard JSON: sorted keys, no whitespace; NaN or infinity is an error."""
+    return json.dumps(
+        obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str, allow_nan=False
+    )
 
 
 def config_hash(obj: Any) -> str:

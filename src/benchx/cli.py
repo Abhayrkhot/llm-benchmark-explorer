@@ -45,7 +45,7 @@ def _cmd_import(args: argparse.Namespace) -> int:
 def _cmd_build(args: argparse.Namespace) -> int:
     from benchx.build import build
 
-    manifest = build(args.results, args.out)
+    manifest = build(args.results, args.out, args.scenarios)
     print(json.dumps({"version": manifest["version"], "counts": manifest["counts"]}))
     return 0
 
@@ -151,6 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("build", help="build the browser dataset from results/")
     b.add_argument("--results", type=Path, default=ROOT / "results")
     b.add_argument("--out", type=Path, default=ROOT / "web" / "public" / "data")
+    b.add_argument("--scenarios", type=Path, default=ROOT / "scenarios")
     b.set_defaults(fn=_cmd_build)
 
     s = sub.add_parser("schema", help="export JSON Schema for the data contracts")

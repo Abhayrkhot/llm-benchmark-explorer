@@ -18,9 +18,16 @@ export async function gunzip(b: Uint8Array): Promise<Uint8Array> {
 
 export type Fetcher = (url: string) => Promise<Uint8Array>;
 
+/**
+ * Content-hashed files are immutable and may come from cache; the manifest (the only unhashed
+ * file) is always revalidated so a rebuilt dataset is picked up. An HTML response means a
+ * single-page-app fallback answered for a missing file.
+ */
 export const httpFetcher: Fetcher = async (url) => {
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: url.endsWith("manifest.json") ? "no-cache" : "default" });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  if ((res.headers.get("content-type") ?? "").includes("text/html"))
+    throw new Error(`${url}: missing (the server returned a web page)`);
   return new Uint8Array(await res.arrayBuffer());
 };
 

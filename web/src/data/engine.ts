@@ -10,7 +10,14 @@
 import type { CapacitySearch } from "../gen/capacity";
 import type { RunRecord } from "../gen/run";
 import type { RequestsColumn, StepsColumn, TableName } from "../gen/tables";
-import { decodeColumn, fetchBytes, fetchJson, httpFetcher, type Fetcher, type TypedArray } from "./decode";
+import {
+  decodeColumn,
+  fetchBytes,
+  fetchJson,
+  httpFetcher,
+  type Fetcher,
+  type TypedArray,
+} from "./decode";
 import {
   bootstrapChange,
   ecdf,
@@ -34,7 +41,7 @@ export interface Manifest {
   version: string;
   studies: string[];
   counts: Record<string, number>;
-  files: { runs: FileEntry; capacity: FileEntry; scaling: FileEntry };
+  files: { runs: FileEntry; capacity: FileEntry; scaling: FileEntry; scenarios: FileEntry };
   tables: Partial<
     Record<TableName, { study: string; rows: number; columns: Record<string, FileEntry> }[]>
   >;
@@ -68,11 +75,31 @@ export interface Timing {
   bytes: number;
 }
 
+export interface ScenarioDoc {
+  id: string;
+  title: string;
+  description: string;
+  hardware: { gpu: string; count: number };
+  model: { id: string; revision: string };
+  engine: { name: string; version: string; args: Record<string, unknown> };
+  workload: Record<string, unknown> & { dataset: string; backend: string };
+  load: { rates: (number | null)[]; time_scales: number[] } & Record<string, unknown>;
+  protocol: { slo: string; slo_constraints: string[]; metric: string; headline: boolean };
+  variants: Record<
+    string,
+    { description: string; engine_args: Record<string, unknown>; gpus: number | null }
+  >;
+  results: string | null;
+  yaml: string;
+  hashes: Record<string, string>;
+}
+
 export interface InitResult {
   manifest: Manifest;
   runs: RunDoc[];
   capacity: CapacitySearch[];
   scaling: ScalingPair[];
+  scenarios: ScenarioDoc[];
   timing: Timing;
 }
 
@@ -131,16 +158,17 @@ export class DataEngine {
     const t = zero();
     const t0 = now();
     const manifest = await fetchJson<Manifest>(this.fetcher, `${this.base}manifest.json`);
-    const [runs, capacity, scaling] = await Promise.all([
+    const [runs, capacity, scaling, scenarios] = await Promise.all([
       fetchJson<RunDoc[]>(this.fetcher, this.base + manifest.files.runs.path),
       fetchJson<CapacitySearch[]>(this.fetcher, this.base + manifest.files.capacity.path),
       fetchJson<ScalingPair[]>(this.fetcher, this.base + manifest.files.scaling.path),
+      fetchJson<ScenarioDoc[]>(this.fetcher, this.base + manifest.files.scenarios.path),
     ]);
     this.manifest = manifest;
     this.runs = new Map(runs.map((r) => [r.run_id, r]));
     t.fetchMs = now() - t0;
-    t.bytes = manifest.files.runs.bytes + manifest.files.capacity.bytes + manifest.files.scaling.bytes;
-    return { manifest, runs, capacity, scaling, timing: t };
+    t.bytes = Object.values(manifest.files).reduce((a, f) => a + f.bytes, 0);
+    return { manifest, runs, capacity, scaling, scenarios, timing: t };
   }
 
   private run(runId: string): RunDoc {
@@ -244,7 +272,10 @@ export class DataEngine {
     );
     const t0 = now();
     const runs = parts.map(({ id, v, err }) => {
-      const s = v && err ? sortInPlace(finiteSlice(v.col as Float32Array, v.a, v.b, err.col as Uint8Array)) : new Float64Array(0);
+      const s =
+        v && err
+          ? sortInPlace(finiteSlice(v.col as Float32Array, v.a, v.b, err.col as Uint8Array))
+          : new Float64Array(0);
       return { runId: id, summary: summarize(s), ecdf: ecdf(s, points) };
     });
     t.queryMs = now() - t0;
@@ -268,7 +299,15 @@ export class DataEngine {
     const y1 = sorted.length ? sorted[Math.floor((sorted.length - 1) * yQuantileCap)]! : 1;
     const counts = histogram2d(sc.x, sc.y, nx, ny, [x0, x1], [y0, y1]);
     sc.timing.queryMs += now() - t0;
-    return { counts, nx, ny, xRange: [x0, x1], yRange: [y0, y1], total: sc.x.length, timing: sc.timing };
+    return {
+      counts,
+      nx,
+      ny,
+      xRange: [x0, x1],
+      yRange: [y0, y1],
+      total: sc.x.length,
+      timing: sc.timing,
+    };
   }
 
   /** Bootstrap CIs of the relative change in percentiles of a metric between two runs. */
@@ -283,7 +322,9 @@ export class DataEngine {
     const get = async (id: string) => {
       const v = await this.slice(id, "requests", metric, t);
       const err = await this.slice(id, "requests", "error", t);
-      return v && err ? finiteSlice(v.col as Float32Array, v.a, v.b, err.col as Uint8Array) : new Float64Array(0);
+      return v && err
+        ? finiteSlice(v.col as Float32Array, v.a, v.b, err.col as Uint8Array)
+        : new Float64Array(0);
     };
     const [b, c] = await Promise.all([get(baseline), get(candidate)]);
     const t0 = now();

@@ -10,7 +10,11 @@ export default tseslint.config(
     extends: [js.configs.recommended, ...tseslint.configs.strict],
     languageOptions: { globals: { ...globals.browser, ...globals.worker } },
     plugins: { "react-hooks": reactHooks },
-    rules: { ...reactHooks.configs.recommended.rules },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      // Typed-array loops index with `!` because of noUncheckedIndexedAccess; that is the point.
+      "@typescript-eslint/no-non-null-assertion": "off",
+    },
   },
   { files: ["scripts/**/*.mjs"], languageOptions: { globals: globals.node } },
 );

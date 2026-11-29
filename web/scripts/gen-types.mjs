@@ -17,7 +17,14 @@ for (const name of ["run", "capacity"]) {
 }
 
 const tables = JSON.parse(readFileSync("../schema/tables.json", "utf8"));
-const arrowToTs = (t) => (t.startsWith("float") ? "Float32Array" : t === "uint8" ? "Uint8Array" : t === "uint16" ? "Uint16Array" : "Uint32Array");
+const arrowToTs = (t) =>
+  t.startsWith("float")
+    ? "Float32Array"
+    : t === "uint8"
+      ? "Uint8Array"
+      : t === "uint16"
+        ? "Uint16Array"
+        : "Uint32Array";
 let ts = banner;
 ts += `export const ERROR_CODES = ${JSON.stringify(tables.error_codes, null, 2)} as const;\n\n`;
 for (const t of tables.tables) {

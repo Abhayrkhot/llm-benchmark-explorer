@@ -30,7 +30,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.ipc as ipc
 
-from benchx.contracts import SCHEMA_VERSION, RunRecord, canonical_json
+from benchx.contracts import SCHEMA_VERSION, RunRecord, canonical_json, finite
 from benchx.derive import scaling_pairs
 from benchx.store import read_capacity, read_runs, read_table, studies
 from benchx.tables import RUN_COLUMN, TABLES
@@ -86,7 +86,20 @@ def _row_ranges(table: pa.Table) -> dict[str, tuple[int, int]]:
     return ranges
 
 
-def build(results: Path, out: Path) -> dict[str, Any]:
+def scenario_docs(root: Path) -> list[dict[str, Any]]:
+    """Scenario specs for the browser: parsed fields, the YAML text, and each variant's hash."""
+    from benchx.scenario import load_all, resolve
+
+    docs = []
+    for sid, sc in load_all(root).items():
+        doc = finite(sc.model_dump(mode="json"))
+        doc["yaml"] = (root / f"{sid}.yaml").read_text()
+        doc["hashes"] = {v: resolve(sc, v, 1).hash for v in sc.variants}
+        docs.append(doc)
+    return docs
+
+
+def build(results: Path, out: Path, scenarios: Path | None = None) -> dict[str, Any]:
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
@@ -135,6 +148,11 @@ def build(results: Path, out: Path) -> dict[str, Any]:
             out,
             "scaling.json.gz",
             _gzip(canonical_json([p.to_json() for p in scaling_pairs(runs)]).encode()),
+        ),
+        "scenarios": _write_hashed(
+            out,
+            "scenarios.json.gz",
+            _gzip(canonical_json(scenario_docs(scenarios) if scenarios else []).encode()),
         ),
     }
     content = hashlib.sha256(

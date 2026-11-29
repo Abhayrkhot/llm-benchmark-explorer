@@ -175,10 +175,7 @@ export function bootstrapChange(
     changes[it] = (percentileSelect(rc, p) - b) / b;
   }
   changes.sort();
-  const ci: [number, number] = [
-    percentileSorted(changes, 2.5),
-    percentileSorted(changes, 97.5),
-  ];
+  const ci: [number, number] = [percentileSorted(changes, 2.5), percentileSorted(changes, 97.5)];
   return {
     baseline: b0,
     candidate: c0,

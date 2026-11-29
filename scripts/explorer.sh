@@ -5,6 +5,7 @@
 #   scripts/explorer.sh push                 export box HEAD to /scratch/$USER/bex/code/<sha>
 #   scripts/explorer.sh setup                build the client venv (benchx + llmbench) in a CPU job
 #   scripts/explorer.sh submit <scenario> [--variants a,b] [--repeats 1] [--rates 1,16]
+#   scripts/explorer.sh drip                 submit rendered jobs the queue refused, until all are in
 #   scripts/explorer.sh status               queue and per-run markers
 #   scripts/explorer.sh pull                 copy raw results to the box (~/bexdata/campaign)
 #
@@ -56,7 +57,17 @@ SB
     ssh box "rm -rf ~/Projects/llm-benchmark-explorer/build/sbatch && cd ~/Projects/llm-benchmark-explorer && scripts/dev.sh 'benchx sbatch scenarios/$scen.yaml --site sites/explorer.yaml $* \
       --dest /work/build/sbatch --out $C/raw --logs /scratch/%u/bex/logs --code-dir $C/code/$s \
       --scenario-path $C/code/$s/scenarios/$scen.yaml --site-path $C/code/$s/sites/explorer.yaml' >&2 \
-      && tar cf - -C build sbatch" | xs "mkdir -p $C/jobs/$s && tar xf - -C $C/jobs/$s && for f in $C/jobs/$s/sbatch/$scen.*.sbatch; do grep -q '/scratch//' \$f && { echo bad path in \$f; exit 1; }; sbatch \$f; done"
+      && tar cf - -C build sbatch" | xs "mkdir -p $C/jobs/$s && tar xf - -C $C/jobs/$s && for f in $C/jobs/$s/sbatch/$scen.*.sbatch; do grep -q '/scratch//' \$f && { echo bad path in \$f; exit 1; }; out=\$(sbatch \$f 2>&1) && echo \$out > \$f.submitted; echo \$out; done"
+    ;;
+  drip)
+    # The gpu QOS caps queued jobs per user (8); submit refused job scripts as slots free up.
+    # A job script is done once a .submitted marker sits next to it.
+    while :; do
+      left=$(xs "cd /scratch/\$USER/bex/jobs && n=0; for f in */sbatch/*.sbatch; do [ -e \$f.submitted ] && continue; if out=\$(sbatch \$f 2>&1); then echo \$out > \$f.submitted; echo \"\$f: \$out\" >&2; else n=\$((n+1)); fi; done; echo \$n")
+      echo "$(date +%T) $left job scripts waiting"
+      [ "$left" = 0 ] && break
+      sleep 600
+    done
     ;;
   status)
     xs "squeue -u \$USER -o '%.10i %.40j %.8T %.10M %.9l %R'; cd $R/raw 2>/dev/null && for d in */*/r*; do printf '%-60s %s\n' \$d \"\$(ls \$d | grep -E '^(DONE|FAILED)$' || echo running)\"; done"
