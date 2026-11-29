@@ -35,7 +35,7 @@ case ${1:-} in
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=16G
 #SBATCH --time=00:45:00
-#SBATCH --output=$R/logs/%x-%j.out
+#SBATCH --output=/scratch/%u/bex/logs/%x-%j.out
 set -euo pipefail
 module load python/3.13.5
 export PATH=/scratch/\$USER/uvtool/bin:\$PATH UV_CACHE_DIR=/scratch/\$USER/uvcache
@@ -52,7 +52,7 @@ SB
     shift; scen=$1; shift
     s=$(sha)
     ssh box "rm -rf /tmp/bx-sbatch && cd ~/Projects/llm-benchmark-explorer && scripts/dev.sh 'benchx sbatch scenarios/$scen.yaml --site sites/explorer.yaml $* \
-      --dest /work/build/sbatch --out $R/raw --logs $R/logs --code-dir $R/code/$s \
+      --dest /work/build/sbatch --out $R/raw --logs /scratch/%u/bex/logs --code-dir $R/code/$s \
       --scenario-path $R/code/$s/scenarios/$scen.yaml --site-path $R/code/$s/sites/explorer.yaml' \
       && tar cf - -C build sbatch" | xs "mkdir -p $R/jobs/$s && tar xf - -C $R/jobs/$s && for f in $R/jobs/$s/sbatch/$scen.*.sbatch; do sbatch \$f; done"
     ;;

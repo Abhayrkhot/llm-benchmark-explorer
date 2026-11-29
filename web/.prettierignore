@@ -1,0 +1,6 @@
+dist
+node_modules
+public/data
+src/gen
+playwright-report
+test-results
