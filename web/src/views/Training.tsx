@@ -9,10 +9,12 @@ import { num, pct } from "../fmt";
 import { useUrlState } from "../state/url";
 import { seriesColors, themeColors } from "../theme";
 
-const BACKENDS = ["single", "ddp", "fsdp2", "fsdp1"];
+// Fixed backend-to-slot mapping, shared by every chart on the page: color follows the entity.
+const BACKENDS = ["ddp", "fsdp2", "fsdp1", "single"];
 const SIZES = ["0.5b", "1.5b", "3b", "7b", "14b", "72b"];
 
-const Schema = z.object({ entry: z.string().optional() });
+const Schema = z.object({ model: z.string().optional() });
+const LOG_TICKS = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5];
 
 function median(xs: number[]): number {
   const s = [...xs].sort((a, b) => a - b);
@@ -25,7 +27,7 @@ export function TrainingView() {
   const [st, set] = useUrlState(Schema);
   const theme = useThemeKey();
   const colors = seriesColors();
-  const colorOfBackend = (b: string) => colors[Math.max(0, BACKENDS.indexOf(b)) % 8]!;
+  const colorOfBackend = (b: string) => colors[Math.max(0, BACKENDS.indexOf(b))]!;
   const training = useMemo(() => data.runs.filter((r) => r.training), [data]);
   const ok = training.filter(
     (r) => r.training!.status === "ok" && !r.labels.superseded && !r.labels.stopped_by,
@@ -67,31 +69,38 @@ export function TrainingView() {
       const k = `${r.labels.backend}|${r.labels.gpus}|${r.labels.ac}|${r.labels.model}`;
       byKey.set(k, [...(byKey.get(k) ?? []), r]);
     }
-    const series = new Map<string, { x: string[]; y: number[] }>();
+    const series = new Map<string, { backend: string; gpus: string; x: string[]; y: number[] }>();
     for (const [k, rs] of byKey) {
       const [backend, gpus, ac, model] = k.split("|") as [string, string, string, string];
       if (ac !== "off" || rs[0]!.labels.accum_sync === "every") continue;
       const name = `${backend}, ${gpus} GPU${gpus === "1" ? "" : "s"}`;
-      const s = series.get(name) ?? { x: [], y: [] };
+      const s = series.get(name) ?? { backend, gpus, x: [], y: [] };
       s.x.push(model);
       s.y.push(median(rs.map((r) => r.training!.tokens_per_s ?? 0)) / Number(gpus));
       series.set(name, s);
     }
-    return [...series.entries()].sort().map(([name, s], i) => {
-      const order = s.x
-        .map((m, j) => [SIZES.indexOf(m), m, s.y[j]!] as const)
-        .sort((a, b) => a[0] - b[0]);
-      return {
-        type: "scatter",
-        mode: "lines+markers",
-        name,
-        x: order.map((o) => o[1]),
-        y: order.map((o) => o[2]),
-        line: { width: 2, color: colors[i % 8] },
-        marker: { size: 8, color: colors[i % 8], line: { width: 2, color: themeColors().surface } },
-        hovertemplate: `${name}<br>%{x}: %{y:,.0f} tokens/s per GPU<extra></extra>`,
-      } as Data;
-    });
+    return [...series.entries()]
+      .sort(
+        (a, b) =>
+          BACKENDS.indexOf(a[1].backend) - BACKENDS.indexOf(b[1].backend) ||
+          a[0].localeCompare(b[0]),
+      )
+      .map(([name, s]) => {
+        const order = s.x
+          .map((m, j) => [SIZES.indexOf(m), m, s.y[j]!] as const)
+          .sort((a, b) => a[0] - b[0]);
+        const color = colorOfBackend(s.backend);
+        return {
+          type: "scatter",
+          mode: "lines+markers",
+          name,
+          x: order.map((o) => o[1]),
+          y: order.map((o) => o[2]),
+          line: { width: 2, color, dash: s.gpus === "1" ? "dot" : "solid" },
+          marker: { size: 8, color, line: { width: 2, color: themeColors().surface } },
+          hovertemplate: `${name}<br>%{x}: %{y:,.0f} tokens/s per GPU<extra></extra>`,
+        } as Data;
+      });
   }, [p3, theme]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const memory = useMemo<Data[]>(() => {
@@ -151,36 +160,52 @@ export function TrainingView() {
     } as const;
     return (Object.keys(names) as (keyof typeof names)[]).map((k, i) => ({
       type: "bar",
+      orientation: "h",
       name: names[k],
-      x: rows.map(([e]) => e),
-      y: part(k),
+      y: rows.map(([e]) => e),
+      x: part(k),
+      width: 0.6,
       marker: { color: colors[i], line: { width: 2, color: themeColors().surface } },
-      hovertemplate: `%{x}<br>${names[k]} %{y:.3f} s per step<extra></extra>`,
+      hovertemplate: `%{y}<br>${names[k]} %{x:.3f} s per step<extra></extra>`,
     })) as Data[];
   }, [p3, theme]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const entries = [...new Set(p3.map((r) => r.labels.entry!))].sort();
-  const entry =
-    st.entry && entries.includes(st.entry)
-      ? st.entry
-      : (entries.find((e) => e.startsWith("1p5b-ddp")) ?? entries[0]);
-  const lossRuns = p3.filter((r) => r.labels.entry === entry);
-  const loss = useQuery(lossRuns.length ? `loss:${entry}` : null, () =>
-    dataWorker().steps(
+  // Loss: one model, repeat 0 of every phase-3 entry without activation checkpointing, so the
+  // curves compare backends and GPU counts on identical data.
+  const models = SIZES.filter((m) => p3.some((r) => r.labels.model === m));
+  const model =
+    st.model && models.includes(st.model) ? st.model : models.includes("1.5b") ? "1.5b" : models[0];
+  const lossRuns = p3
+    .filter((r) => r.labels.model === model && r.labels.repeat === "0" && r.labels.ac === "off")
+    .sort(
+      (a, b) =>
+        BACKENDS.indexOf(a.labels.backend!) - BACKENDS.indexOf(b.labels.backend!) ||
+        a.labels.entry!.localeCompare(b.labels.entry!),
+    );
+  const loss = useQuery(lossRuns.length ? `loss:${model}` : null, async () => ({
+    ...(await dataWorker().steps(
       lossRuns.map((r) => r.run_id),
       "loss",
-    ),
-  );
+    )),
+    runs: lossRuns,
+  }));
   const lossTraces = useMemo<Data[]>(
     () =>
-      (loss.data?.series ?? []).map((s, i) => ({
-        type: "scatter",
-        mode: "lines",
-        name: `repeat ${lossRuns[i]?.labels.repeat ?? i}`,
-        x: Array.from(s.step),
-        y: Array.from(s.y),
-        line: { width: 2, color: colors[i % 8] },
-      })) as Data[],
+      (loss.data?.series ?? []).map((s, i) => {
+        const r = loss.data!.runs[i]!;
+        return {
+          type: "scatter",
+          mode: "lines",
+          name: `${r.labels.entry} (${r.labels.gpus} GPU${r.labels.gpus === "1" ? "" : "s"})`,
+          x: Array.from(s.step),
+          y: Array.from(s.y),
+          line: {
+            width: 2,
+            color: colorOfBackend(r.labels.backend!),
+            dash: r.labels.gpus === "1" ? "dot" : "solid",
+          },
+        } as Data;
+      }),
     [loss.data, theme], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
@@ -253,7 +278,12 @@ export function TrainingView() {
                 categoryorder: "array",
                 categoryarray: SIZES,
               },
-              yaxis: { title: { text: "tokens/s per GPU" }, type: "log" },
+              yaxis: {
+                title: { text: "tokens/s per GPU" },
+                type: "log",
+                tickvals: LOG_TICKS,
+                tickformat: "~s",
+              },
             }}
             label="Tokens per second per GPU by model size and backend"
           />
@@ -264,12 +294,13 @@ export function TrainingView() {
             <span className="sub">median per optimizer step, phase 3 entries</span>
           </div>
           <Plot
+            className="plot tall"
             data={breakdown}
             layout={{
               barmode: "stack",
-              bargap: 0.35,
-              xaxis: { tickangle: -40 },
-              yaxis: { title: { text: "seconds per step" } },
+              xaxis: { title: { text: "seconds per optimizer step" } },
+              yaxis: { automargin: true, autorange: "reversed" },
+              margin: { l: 130, r: 16, t: 28, b: 44 },
             }}
             label="Forward, backward and optimizer time per step"
           />
@@ -291,13 +322,13 @@ export function TrainingView() {
       </div>
       <div className="card" style={{ marginTop: 16 }}>
         <div className="card-head">
-          <h2>Loss per step</h2>
+          <h2>Loss per step, every backend on the same data</h2>
           <label className="sub">
-            entry{" "}
-            <select value={entry} onChange={(e) => set({ entry: e.target.value })}>
-              {entries.map((e) => (
-                <option key={e} value={e}>
-                  {e}
+            model{" "}
+            <select value={model} onChange={(e) => set({ model: e.target.value })}>
+              {models.map((m) => (
+                <option key={m} value={m}>
+                  {m}
                 </option>
               ))}
             </select>
@@ -309,7 +340,7 @@ export function TrainingView() {
             xaxis: { title: { text: "step" } },
             yaxis: { title: { text: "training loss" } },
           }}
-          label="Training loss per step for each repeat"
+          label="Training loss per step for each backend and GPU count"
         />
       </div>
     </main>
