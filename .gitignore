@@ -14,3 +14,4 @@ web/playwright-report/
 web/blob-report/
 /build/
 /.explorer.env
+web/perf-results/

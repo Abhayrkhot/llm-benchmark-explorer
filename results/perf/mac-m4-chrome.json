@@ -1,0 +1,223 @@
+{
+ "project": "chrome-gpu",
+ "browser": "chromium",
+ "at": "2026-11-29T05:01:56.851Z",
+ "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+ "cold": [
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 1059.3999999761581,
+   "points": 368352,
+   "fetchMs": 118.69999992847443,
+   "decodeMs": 6.100000023841858,
+   "queryMs": 3.100000023841858,
+   "renderMs": 302.7999999523163,
+   "bytes": 1888713,
+   "at": 1059.3999999761581
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 818.2000000476837,
+   "points": 368352,
+   "fetchMs": 181.89999985694885,
+   "decodeMs": 9.900000095367432,
+   "queryMs": 1.899999976158142,
+   "renderMs": 78.30000007152557,
+   "bytes": 1888713,
+   "at": 818.2000000476837
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 772.6000000238419,
+   "points": 368352,
+   "fetchMs": 168.70000004768372,
+   "decodeMs": 10.599999904632568,
+   "queryMs": 1.9000000953674316,
+   "renderMs": 63.5,
+   "bytes": 1888713,
+   "at": 772.6000000238419
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 792.2000000476837,
+   "points": 368352,
+   "fetchMs": 184.4999998807907,
+   "decodeMs": 10.600000143051147,
+   "queryMs": 2.6999999284744263,
+   "renderMs": 78.30000007152557,
+   "bytes": 1888713,
+   "at": 792.2000000476837
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 755,
+   "points": 368352,
+   "fetchMs": 182.79999995231628,
+   "decodeMs": 10.600000023841858,
+   "queryMs": 2.100000023841858,
+   "renderMs": 62.700000047683716,
+   "bytes": 1888713,
+   "at": 755
+  }
+ ],
+ "warm about 100K requests": [
+  {
+   "name": "explore:scatter",
+   "totalMs": 24.600000023841858,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.3999999761581421,
+   "renderMs": 21.5,
+   "bytes": 0,
+   "at": 842.8000000715256
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 22.600000023841858,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.5,
+   "renderMs": 20.899999976158142,
+   "bytes": 0,
+   "at": 875.7000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 26.700000047683716,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.3999999761581421,
+   "renderMs": 25.700000047683716,
+   "bytes": 0,
+   "at": 908.2000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 28.399999976158142,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.5,
+   "renderMs": 27.299999952316284,
+   "bytes": 0,
+   "at": 942
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 27.100000023841858,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.3999999761581421,
+   "renderMs": 26.300000071525574,
+   "bytes": 0,
+   "at": 974.9000000953674
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 29.399999976158142,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.3999999761581421,
+   "renderMs": 28,
+   "bytes": 0,
+   "at": 1009.2000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 27.199999928474426,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.40000009536743164,
+   "renderMs": 26.299999952316284,
+   "bytes": 0,
+   "at": 1042.1000000238419
+  }
+ ],
+ "warm all requests": [
+  {
+   "name": "explore:scatter",
+   "totalMs": 32.90000009536743,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.399999976158142,
+   "renderMs": 30.300000071525574,
+   "bytes": 0,
+   "at": 769.7000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 28.100000023841858,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.4000000953674316,
+   "renderMs": 25.5,
+   "bytes": 0,
+   "at": 803.2000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 26.800000071525574,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.399999976158142,
+   "renderMs": 23.200000047683716,
+   "bytes": 0,
+   "at": 836.2000000476837
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 28.5,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.2999999523162842,
+   "renderMs": 26.09999990463257,
+   "bytes": 0,
+   "at": 870.2999999523163
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 28.799999952316284,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.2000000476837158,
+   "renderMs": 25.699999928474426,
+   "bytes": 0,
+   "at": 903.7999999523163
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 27.700000047683716,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.2999999523162842,
+   "renderMs": 25.5,
+   "bytes": 0,
+   "at": 936.5
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 28.5,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.3000000715255737,
+   "renderMs": 26.399999976158142,
+   "bytes": 0,
+   "at": 970.2999999523163
+  }
+ ],
+ "host": "Apple M4 MacBook (10-core GPU), Chrome via Playwright channel chrome, headless; app served from the box over an SSH tunnel",
+ "dataset": "0e8d0f58a7bd4a0e (llmbench-h200 + dlt-h200)"
+}

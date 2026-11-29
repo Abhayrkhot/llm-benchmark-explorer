@@ -114,8 +114,11 @@ export function Plot({
       // layout) are not the interaction it measures.
       if (!span || cancelled || completed.current.has(span)) return;
       completed.current.add(span);
-      // the next frame is the one that shows the plot
-      requestAnimationFrame(() => onDoneRef.current?.(complete(span, renderStart)));
+      // Two frames: by the second callback the frame containing the draw has been produced, so
+      // the span covers presenting the plot, not just issuing the draw calls.
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => onDoneRef.current?.(complete(span, renderStart))),
+      );
     });
     return () => {
       cancelled = true;

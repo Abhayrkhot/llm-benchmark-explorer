@@ -1,0 +1,223 @@
+{
+ "project": "chromium",
+ "browser": "chromium",
+ "at": "2026-11-29T05:01:25.958Z",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "cold": [
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 800.7000000476837,
+   "points": 368352,
+   "fetchMs": 30.99999988079071,
+   "decodeMs": 15.400000095367432,
+   "queryMs": 5.399999976158142,
+   "renderMs": 308.40000009536743,
+   "bytes": 1888713,
+   "at": 800.7000000476837
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 817.3999999761581,
+   "points": 368352,
+   "fetchMs": 36.60000002384186,
+   "decodeMs": 17.399999856948853,
+   "queryMs": 5.5,
+   "renderMs": 315.3000000715256,
+   "bytes": 1888713,
+   "at": 817.3999999761581
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 833.2999999523163,
+   "points": 368352,
+   "fetchMs": 27.90000009536743,
+   "decodeMs": 14.99999988079071,
+   "queryMs": 6.600000023841858,
+   "renderMs": 342.2000000476837,
+   "bytes": 1888713,
+   "at": 833.2999999523163
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 825.1000000238419,
+   "points": 368352,
+   "fetchMs": 35.10000002384186,
+   "decodeMs": 20.99999988079071,
+   "queryMs": 4.5,
+   "renderMs": 315.8000000715256,
+   "bytes": 1888713,
+   "at": 825.1000000238419
+  },
+  {
+   "name": "explore:scatter:cold",
+   "totalMs": 857.9000000953674,
+   "points": 368352,
+   "fetchMs": 31.799999952316284,
+   "decodeMs": 20.90000009536743,
+   "queryMs": 5.899999976158142,
+   "renderMs": 338,
+   "bytes": 1888713,
+   "at": 857.9000000953674
+  }
+ ],
+ "warm about 100K requests": [
+  {
+   "name": "explore:scatter",
+   "totalMs": 89.39999997615814,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.4000000953674316,
+   "renderMs": 86.60000002384186,
+   "bytes": 0,
+   "at": 827.6999999284744
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 78.89999997615814,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1.2999999523162842,
+   "renderMs": 75.69999992847443,
+   "bytes": 0,
+   "at": 918.0999999046326
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 93.79999995231628,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 1,
+   "renderMs": 90.5,
+   "bytes": 0,
+   "at": 1044.6999999284744
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 80.30000007152557,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.9000000953674316,
+   "renderMs": 77.80000007152557,
+   "bytes": 0,
+   "at": 1137
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 82.60000002384186,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.7999999523162842,
+   "renderMs": 80.20000004768372,
+   "bytes": 0,
+   "at": 1231.7999999523163
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 77.19999992847443,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.9000000953674316,
+   "renderMs": 75.09999990463257,
+   "bytes": 0,
+   "at": 1320.5999999046326
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 84.39999997615814,
+   "points": 100647,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 0.8999999761581421,
+   "renderMs": 81.30000007152557,
+   "bytes": 0,
+   "at": 1422.3999999761581
+  }
+ ],
+ "warm all requests": [
+  {
+   "name": "explore:scatter",
+   "totalMs": 227.19999992847443,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 3.399999976158142,
+   "renderMs": 220.60000002384186,
+   "bytes": 0,
+   "at": 1113.2999999523163
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 202.70000004768372,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 2.899999976158142,
+   "renderMs": 196.20000004768372,
+   "bytes": 0,
+   "at": 1343.8999999761581
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 197.29999995231628,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 4.799999952316284,
+   "renderMs": 189.39999997615814,
+   "bytes": 0,
+   "at": 1566.8999999761581
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 206.30000007152557,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 4.600000023841858,
+   "renderMs": 198.30000007152557,
+   "bytes": 0,
+   "at": 1797.1000000238419
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 214.29999995231628,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 4.199999928474426,
+   "renderMs": 207.20000004768372,
+   "bytes": 0,
+   "at": 2040.8999999761581
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 199.20000004768372,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 3.899999976158142,
+   "renderMs": 193,
+   "bytes": 0,
+   "at": 2270.100000023842
+  },
+  {
+   "name": "explore:scatter",
+   "totalMs": 210.10000002384186,
+   "points": 368352,
+   "fetchMs": 0,
+   "decodeMs": 0,
+   "queryMs": 2.799999952316284,
+   "renderMs": 204.79999995231628,
+   "bytes": 0,
+   "at": 2497.2999999523163
+  }
+ ],
+ "host": "box (20 CPU cores, no GPU used), Playwright Chromium headless, SwiftShader software WebGL; app served locally",
+ "dataset": "0e8d0f58a7bd4a0e (llmbench-h200 + dlt-h200)"
+}

@@ -49,3 +49,51 @@ jobs:
         run: |
           uv run benchx import campaign "$RUNNER_TEMP/raw" --study smoke --results "$RUNNER_TEMP/results"
           uv run benchx check --results "$RUNNER_TEMP/results"
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+      # npm 10 crashes resolving vitest's optional peers; npm 11 resolves the same lockfile.
+      - run: npx -y npm@11.6.2 ci --no-audit --no-fund
+      - name: generated types match the Python contracts
+        run: npm run gen:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+
+  e2e:
+    # Functional and performance tests in headless Chromium (software WebGL) on the real dataset
+    # built from results/.
+    runs-on: ubuntu-24.04
+    needs: [python, web]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen --python 3.12
+      - run: uv run benchx build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+      - run: npx -y npm@11.6.2 ci --no-audit --no-fund
+        working-directory: web
+      - run: npx vite build && npx playwright install --with-deps chromium
+        working-directory: web
+      - run: npx playwright test --project=chromium
+        working-directory: web
+        env:
+          BEX_PERF_REPEATS: "9"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: perf-results
+          path: web/perf-results/

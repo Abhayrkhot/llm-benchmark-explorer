@@ -1,0 +1,45 @@
+name: pages
+# Publish the explorer: dataset built from results/, app built for the repository's Pages path.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen --python 3.12
+      - run: uv run benchx check && uv run benchx build
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22.22.1"
+      - run: npx -y npm@11.6.2 ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+        env:
+          BASE_PATH: /llm-benchmark-explorer/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -4,3 +4,4 @@ public/data
 src/gen
 playwright-report
 test-results
+perf-results
