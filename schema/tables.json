@@ -1,0 +1,242 @@
+{
+  "error_codes": {
+    "": 0,
+    "connection_error": 2,
+    "http_status": 1,
+    "no_output": 7,
+    "protocol_error": 6,
+    "server_error_event": 5,
+    "stream_incomplete": 4,
+    "timeout": 3
+  },
+  "tables": [
+    {
+      "columns": [
+        {
+          "description": "run_id of the RunRecord this row belongs to",
+          "name": "run",
+          "type": "dictionary<values=string, indices=int32>",
+          "unit": ""
+        },
+        {
+          "description": "Request index within the run",
+          "name": "idx",
+          "type": "uint32",
+          "unit": ""
+        },
+        {
+          "description": "Scheduled arrival time",
+          "name": "t_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Arrival to first output token (includes queueing)",
+          "name": "ttft_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "Request sent to first output token",
+          "name": "ttft_service_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "(last token - first token) / (output tokens - 1)",
+          "name": "tpot_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "Arrival to end of stream",
+          "name": "e2e_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "Longest gap between consecutive token chunks",
+          "name": "itl_max_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "Client send delay behind the schedule",
+          "name": "dispatch_lag_ms",
+          "type": "float",
+          "unit": "ms"
+        },
+        {
+          "description": "Prompt tokens (server-reported when available)",
+          "name": "in_tok",
+          "type": "uint32",
+          "unit": "tokens"
+        },
+        {
+          "description": "Output tokens (server-reported when available)",
+          "name": "out_tok",
+          "type": "uint32",
+          "unit": "tokens"
+        },
+        {
+          "description": "Streamed chunks carrying output",
+          "name": "chunks",
+          "type": "uint32",
+          "unit": ""
+        },
+        {
+          "description": "0 = ok; see ERROR_CODES",
+          "name": "error",
+          "type": "uint8",
+          "unit": ""
+        },
+        {
+          "description": "HTTP status code",
+          "name": "http_status",
+          "type": "uint16",
+          "unit": ""
+        }
+      ],
+      "description": "One row per measured request (warmup excluded). Times are relative to the run's first scheduled arrival.",
+      "name": "requests"
+    },
+    {
+      "columns": [
+        {
+          "description": "run_id of the RunRecord this row belongs to",
+          "name": "run",
+          "type": "dictionary<values=string, indices=int32>",
+          "unit": ""
+        },
+        {
+          "description": "Optimizer step",
+          "name": "step",
+          "type": "uint32",
+          "unit": ""
+        },
+        {
+          "description": "Training loss",
+          "name": "loss",
+          "type": "float",
+          "unit": ""
+        },
+        {
+          "description": "Gradient norm before clipping",
+          "name": "grad_norm",
+          "type": "float",
+          "unit": ""
+        },
+        {
+          "description": "Learning rate",
+          "name": "lr",
+          "type": "float",
+          "unit": ""
+        },
+        {
+          "description": "Wall time of the step",
+          "name": "step_time_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Forward time",
+          "name": "fwd_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Backward time",
+          "name": "bwd_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Optimizer time",
+          "name": "opt_s",
+          "type": "float",
+          "unit": "s"
+        }
+      ],
+      "description": "One row per optimizer step of a training run.",
+      "name": "steps"
+    },
+    {
+      "columns": [
+        {
+          "description": "run_id of the RunRecord this row belongs to",
+          "name": "run",
+          "type": "dictionary<values=string, indices=int32>",
+          "unit": ""
+        },
+        {
+          "description": "Time since the run's first scheduled arrival",
+          "name": "t_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Requests in the running batch",
+          "name": "running",
+          "type": "float",
+          "unit": "requests"
+        },
+        {
+          "description": "Requests queued in the engine",
+          "name": "waiting",
+          "type": "float",
+          "unit": "requests"
+        },
+        {
+          "description": "KV-cache blocks in use",
+          "name": "kv_usage",
+          "type": "float",
+          "unit": "fraction"
+        },
+        {
+          "description": "Generation throughput over the last interval",
+          "name": "gen_tok_s",
+          "type": "float",
+          "unit": "tokens/s"
+        },
+        {
+          "description": "Prefill throughput over the last interval",
+          "name": "prompt_tok_s",
+          "type": "float",
+          "unit": "tokens/s"
+        }
+      ],
+      "description": "Serving engine telemetry scraped from /metrics, about once per second.",
+      "name": "engine_ts"
+    },
+    {
+      "columns": [
+        {
+          "description": "run_id of the RunRecord this row belongs to",
+          "name": "run",
+          "type": "dictionary<values=string, indices=int32>",
+          "unit": ""
+        },
+        {
+          "description": "Time since the run's first scheduled arrival",
+          "name": "t_s",
+          "type": "float",
+          "unit": "s"
+        },
+        {
+          "description": "Board power",
+          "name": "power_w",
+          "type": "float",
+          "unit": "W"
+        },
+        {
+          "description": "GPU utilization",
+          "name": "util_pct",
+          "type": "float",
+          "unit": "%"
+        }
+      ],
+      "description": "GPU power and utilization sampled with nvidia-smi during serving runs.",
+      "name": "gpu_ts"
+    }
+  ]
+}

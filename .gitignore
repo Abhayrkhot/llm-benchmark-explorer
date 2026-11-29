@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.DS_Store
+node_modules/
+web/dist/
+web/public/data/
+web/test-results/
+web/playwright-report/
+web/blob-report/
+/build/
+/.explorer.env

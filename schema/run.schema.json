@@ -1,0 +1,1085 @@
+{
+  "$defs": {
+    "Dist": {
+      "additionalProperties": false,
+      "description": "Summary of one latency distribution in milliseconds.\n\nPercentiles use linear interpolation (numpy's default). ``ci95_*`` are distribution-free 95%\nintervals from binomial order statistics; absent when there are too few samples.",
+      "properties": {
+        "ci95_p50": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci95 P50"
+        },
+        "ci95_p90": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci95 P90"
+        },
+        "ci95_p99": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci95 P99"
+        },
+        "mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mean"
+        },
+        "n": {
+          "minimum": 0,
+          "title": "N",
+          "type": "integer"
+        },
+        "p50": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P50"
+        },
+        "p90": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P90"
+        },
+        "p95": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P95"
+        },
+        "p99": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P99"
+        },
+        "p999": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P999"
+        }
+      },
+      "required": [
+        "n"
+      ],
+      "title": "Dist",
+      "type": "object"
+    },
+    "Hardware": {
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu"
+        },
+        "driver": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Driver"
+        },
+        "gpu_count": {
+          "minimum": 0,
+          "title": "Gpu Count",
+          "type": "integer"
+        },
+        "gpu_memory_gib": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Memory Gib"
+        },
+        "gpu_name": {
+          "title": "Gpu Name",
+          "type": "string"
+        },
+        "host": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Host"
+        }
+      },
+      "required": [
+        "gpu_name",
+        "gpu_count"
+      ],
+      "title": "Hardware",
+      "type": "object"
+    },
+    "ModelRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Hugging Face repository id",
+          "title": "Id",
+          "type": "string"
+        },
+        "precision": {
+          "description": "Weights/compute precision, e.g. bf16, fp8, nf4+lora",
+          "title": "Precision",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Commit of the model repository",
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "id",
+        "precision"
+      ],
+      "title": "ModelRef",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "description": "Where a record came from, precisely enough to find the original file again.",
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Commit of that repository the run used, if recorded",
+          "title": "Commit"
+        },
+        "importer": {
+          "description": "Importer name and version, e.g. 'llmbench/1'",
+          "title": "Importer",
+          "type": "string"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Slurm job id, if any",
+          "title": "Job Id"
+        },
+        "origin": {
+          "enum": [
+            "benchx",
+            "llmbench",
+            "distributed-llm-training"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "path": {
+          "description": "Source file, relative to the origin's results directory",
+          "title": "Path",
+          "type": "string"
+        },
+        "repo": {
+          "description": "GitHub owner/name of the repository that produced the result",
+          "title": "Repo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin",
+        "repo",
+        "commit",
+        "path",
+        "importer"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ServingSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "achieved_rps": {
+          "title": "Achieved Rps",
+          "type": "number"
+        },
+        "arrival": {
+          "description": "poisson, gamma, constant, trace, closed, or burst",
+          "title": "Arrival",
+          "type": "string"
+        },
+        "concurrency": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Concurrency"
+        },
+        "dispatch_lag_p99_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Client self-check: scheduled vs actual send time, p99",
+          "title": "Dispatch Lag P99 Ms"
+        },
+        "duration_s": {
+          "title": "Duration S",
+          "type": "number"
+        },
+        "e2e_ms": {
+          "$ref": "#/$defs/Dist"
+        },
+        "engine": {
+          "enum": [
+            "vllm",
+            "sglang",
+            "fake"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "goodput_rps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goodput Rps"
+        },
+        "gpu_power_w_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Power W Mean"
+        },
+        "gpu_util_pct_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gpu Util Pct Mean"
+        },
+        "input_tok_s": {
+          "title": "Input Tok S",
+          "type": "number"
+        },
+        "itl_ms": {
+          "$ref": "#/$defs/Dist"
+        },
+        "joules_per_output_token": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Joules Per Output Token"
+        },
+        "kv_capacity_tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kv Capacity Tokens"
+        },
+        "kv_usage_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kv Usage Max"
+        },
+        "offered_rps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Offered request rate; null for a burst (all requests at t=0) or closed loop",
+          "title": "Offered Rps"
+        },
+        "ok": {
+          "minimum": 0,
+          "title": "Ok",
+          "type": "integer"
+        },
+        "output_tok_s": {
+          "title": "Output Tok S",
+          "type": "number"
+        },
+        "output_tokens_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Tokens Mean"
+        },
+        "preemptions": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preemptions"
+        },
+        "prefix_hit_rate": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prefix Hit Rate"
+        },
+        "prompt_tokens_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Tokens Mean"
+        },
+        "requests": {
+          "description": "Measured requests (warmup excluded)",
+          "minimum": 0,
+          "title": "Requests",
+          "type": "integer"
+        },
+        "running_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Running Max"
+        },
+        "running_mean": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Running Mean"
+        },
+        "slo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Slo"
+        },
+        "time_scale": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trace replay speed-up",
+          "title": "Time Scale"
+        },
+        "tpot_ms": {
+          "$ref": "#/$defs/Dist"
+        },
+        "ttft_ms": {
+          "$ref": "#/$defs/Dist"
+        },
+        "waiting_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Waiting Max"
+        },
+        "workload": {
+          "description": "Workload generator: sharegpt, random, prefix, mooncake, ...",
+          "title": "Workload",
+          "type": "string"
+        }
+      },
+      "required": [
+        "engine",
+        "engine_version",
+        "workload",
+        "arrival",
+        "offered_rps",
+        "requests",
+        "ok",
+        "failed",
+        "duration_s",
+        "achieved_rps",
+        "output_tok_s",
+        "input_tok_s",
+        "ttft_ms",
+        "tpot_ms",
+        "itl_ms",
+        "e2e_ms"
+      ],
+      "title": "ServingSummary",
+      "type": "object"
+    },
+    "TrainingSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "accum_steps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accum Steps"
+        },
+        "activation_checkpointing": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Activation Checkpointing"
+        },
+        "backend": {
+          "description": "single, ddp, fsdp1 or fsdp2",
+          "title": "Backend",
+          "type": "string"
+        },
+        "bwd_s_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bwd S Median"
+        },
+        "comm_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "NCCL kernel time per step, max over ranks",
+          "title": "Comm S"
+        },
+        "exposed_comm_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "NCCL time with no compute kernel running, per step, max over ranks",
+          "title": "Exposed Comm S"
+        },
+        "fwd_s_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fwd S Median"
+        },
+        "global_batch": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Global Batch"
+        },
+        "hfu": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Hardware FLOPs utilization, 0-1",
+          "title": "Hfu"
+        },
+        "loss_first": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loss First"
+        },
+        "loss_last": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Loss Last"
+        },
+        "mfu": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Model FLOPs utilization, 0-1",
+          "title": "Mfu"
+        },
+        "micro_batch": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Micro Batch"
+        },
+        "opt_s_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Opt S Median"
+        },
+        "peak_alloc_gib": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max over ranks",
+          "title": "Peak Alloc Gib"
+        },
+        "peak_reserved_gib": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Max over ranks",
+          "title": "Peak Reserved Gib"
+        },
+        "peft": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peft"
+        },
+        "predicted_gib": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Analytical peak-memory prediction",
+          "title": "Predicted Gib"
+        },
+        "seq_len": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seq Len"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "oom"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "step_time_s_median": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Step Time S Median"
+        },
+        "steps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steps"
+        },
+        "timed_steps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timed Steps"
+        },
+        "tokens_per_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Per S"
+        },
+        "world_size": {
+          "minimum": 1,
+          "title": "World Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "backend",
+        "world_size"
+      ],
+      "title": "TrainingSummary",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/Abhayrkhot/llm-benchmark-explorer/schema/run.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "config": {
+      "additionalProperties": true,
+      "description": "The producing tool's configuration, paths scrubbed",
+      "title": "Config",
+      "type": "object"
+    },
+    "config_hash": {
+      "description": "sha256 of the canonical measurement configuration",
+      "title": "Config Hash",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "experiment": {
+      "description": "Experiment within the study, e.g. sweep, capacity, scaling",
+      "title": "Experiment",
+      "type": "string"
+    },
+    "hardware": {
+      "$ref": "#/$defs/Hardware"
+    },
+    "kind": {
+      "enum": [
+        "serving",
+        "training"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Facet dimensions for filtering and grouping",
+      "title": "Labels",
+      "type": "object"
+    },
+    "model": {
+      "$ref": "#/$defs/ModelRef"
+    },
+    "provenance": {
+      "$ref": "#/$defs/Provenance"
+    },
+    "repeat": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Repeat"
+    },
+    "run_id": {
+      "description": "Stable unique id: '<study>/<path inside the study>'",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "scenario": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Serving scenario id (scenarios/*.yaml)",
+      "title": "Scenario"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "serving": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ServingSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "software": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Software",
+      "type": "object"
+    },
+    "study": {
+      "description": "A campaign of runs from one source, e.g. llmbench-h200",
+      "title": "Study",
+      "type": "string"
+    },
+    "training": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TrainingSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "variant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Scenario variant, e.g. baseline or tuned",
+      "title": "Variant"
+    }
+  },
+  "required": [
+    "run_id",
+    "kind",
+    "study",
+    "experiment",
+    "created_at",
+    "labels",
+    "hardware",
+    "software",
+    "model",
+    "config",
+    "config_hash",
+    "provenance"
+  ],
+  "title": "RunRecord",
+  "type": "object"
+}

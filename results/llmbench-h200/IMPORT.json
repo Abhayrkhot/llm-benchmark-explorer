@@ -1,0 +1,66 @@
+{
+  "counts": {
+    "capacity": 8,
+    "engine_ts": 9878,
+    "gpu_ts": 38585,
+    "requests": 368352,
+    "runs": 127
+  },
+  "importer": "llmbench/1",
+  "skipped": [
+    {
+      "path": "_client_overhead_old",
+      "reason": "not a measurement configuration (failed, smoke or client test)"
+    },
+    {
+      "path": "_failed_sglang_fp8_12060037",
+      "reason": "not a measurement configuration (failed, smoke or client test)"
+    },
+    {
+      "path": "client_overhead",
+      "reason": "not a measurement configuration (failed, smoke or client test)"
+    },
+    {
+      "path": "sglang_qwen2.5-7b_bf16/sweep/sglang_qwen2.5-7b_bf16_sweep.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "sglang_qwen2.5-7b_fp8/sweep/sglang_qwen2.5-7b_fp8_sweep.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "smoke_sglang",
+      "reason": "not a measurement configuration (failed, smoke or client test)"
+    },
+    {
+      "path": "smoke_vllm",
+      "reason": "not a measurement configuration (failed, smoke or client test)"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_bf16/sweep/vllm_qwen2.5-7b_bf16_sweep.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_bf16/xval/vllm_rate16.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_bf16/xval/vllm_rate32.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_bf16/xval/vllm_rate4.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_bf16/xval/vllm_rateinf.json",
+      "reason": "aggregate file or not an llmbench run file"
+    },
+    {
+      "path": "vllm_qwen2.5-7b_fp8/sweep/vllm_qwen2.5-7b_fp8_sweep.json",
+      "reason": "aggregate file or not an llmbench run file"
+    }
+  ],
+  "source": "llmbench",
+  "study": "llmbench-h200"
+}

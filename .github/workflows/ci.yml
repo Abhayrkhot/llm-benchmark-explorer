@@ -1,0 +1,29 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.13.9"
+          enable-cache: true
+      - run: uv sync --frozen --python 3.12
+      - name: lint
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: types
+        run: uv run mypy
+      - name: tests
+        run: uv run pytest --cov --cov-report=term-missing:skip-covered
+      - name: contracts are current
+        run: uv run benchx schema --check
+      - name: results are valid, consistent and scrubbed
+        run: uv run benchx check

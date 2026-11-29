@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "benchx"
+version = "0.1.0"
+description = "Reproducible LLM serving and training benchmarks, their data contracts, and the explorer's dataset"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Abhay Khot" }]
+dependencies = [
+    "numpy>=2.1",
+    "orjson>=3.10",
+    "pyarrow>=18",
+    "pydantic>=2.10",
+    "pyyaml>=6.0.2",
+]
+
+[project.scripts]
+benchx = "benchx.cli:main"
+
+[project.urls]
+Repository = "https://github.com/Abhayrkhot/llm-benchmark-explorer"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.120",
+    "mypy>=1.13",
+    "pyarrow-stubs>=17",
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "ruff>=0.8",
+    "types-pyyaml>=6.0.12",
+]
+
+[tool.uv]
+# Minimum release age: resolve only versions published at least 14 days before this date.
+exclude-newer = "2026-11-14T00:00:00Z"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/benchx"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY", "PERF", "PTH", "TC"]
+ignore = ["RUF001", "RUF002", "RUF003", "PERF203", "TC003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PERF"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/benchx"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["benchx"]

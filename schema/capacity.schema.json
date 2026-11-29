@@ -1,0 +1,115 @@
+{
+  "$id": "https://github.com/Abhayrkhot/llm-benchmark-explorer/schema/capacity.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Result of a capacity search: the highest offered rate whose run met every constraint.\n\nThe probes themselves are ordinary serving runs (``probe_run_ids``); this record keeps the\nsearch's conclusion so it is not re-derived differently in each consumer.",
+  "properties": {
+    "at_capacity_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "At Capacity Run Id"
+    },
+    "bracket": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Highest passing and lowest failing rate",
+      "title": "Bracket"
+    },
+    "capacity_rps": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Highest passing rate; null if none passed",
+      "title": "Capacity Rps"
+    },
+    "constraints": {
+      "description": "Run-level constraints, e.g. ttft_p99<=500ms",
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "labels": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Labels",
+      "type": "object"
+    },
+    "probe_run_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Probe Run Ids",
+      "type": "array"
+    },
+    "saturation_rps": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Completion rate of the saturation burst",
+      "title": "Saturation Rps"
+    },
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "search_id": {
+      "description": "'<study>/<path of the search>'",
+      "title": "Search Id",
+      "type": "string"
+    },
+    "study": {
+      "title": "Study",
+      "type": "string"
+    }
+  },
+  "required": [
+    "search_id",
+    "study",
+    "labels",
+    "constraints",
+    "capacity_rps",
+    "bracket",
+    "saturation_rps",
+    "at_capacity_run_id",
+    "probe_run_ids"
+  ],
+  "title": "CapacitySearch",
+  "type": "object"
+}
